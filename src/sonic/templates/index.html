@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="search-wrap">
+    <input
+        type="text"
+        class="search-input"
+        name="q"
+        placeholder="Search for a song or artist..."
+        autocomplete="off"
+        hx-get="{{ base }}/partials/autocomplete"
+        hx-trigger="input changed delay:200ms, focus"
+        hx-target="#autocomplete"
+    >
+    <div id="autocomplete" class="autocomplete"></div>
+</div>
+
+<div id="results">
+    <div class="empty">
+        <h2>Find similar music</h2>
+        <p>Search for a song above, then explore what sounds like it.</p>
+    </div>
+</div>
+{% endblock %}

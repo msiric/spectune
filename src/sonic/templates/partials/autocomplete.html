@@ -1,0 +1,11 @@
+{% for track in results %}
+<div class="ac-item"
+     hx-get="{{ base }}/partials/similar/{{ track.id }}"
+     hx-target="#results"
+     hx-swap="innerHTML"
+    
+     hx-on::before-request="document.querySelector('.search-input').value='{{ track.artist }} — {{ track.title }}'; document.getElementById('autocomplete').innerHTML='';">
+    <span class="ac-title">{{ track.title }}</span>
+    <span class="ac-artist">{{ track.artist }} — {{ track.album }}</span>
+</div>
+{% endfor %}

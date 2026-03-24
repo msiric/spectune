@@ -1,0 +1,70 @@
+<!-- Query track card -->
+<div class="query-card">
+    <div class="label">Now exploring</div>
+    <div class="title">{{ query.title }}</div>
+    <div class="artist">{{ query.artist }} — {{ query.album }}</div>
+    <audio controls preload="metadata" src="{{ base }}/api/stream/{{ query.id }}"></audio>
+</div>
+
+<!-- Results header -->
+<div class="results-header">
+    <h2>Similar tracks</h2>
+    {% if exclude_artist %}
+    <button class="toggle-artist"
+            hx-get="{{ base }}/partials/similar/{{ query.id }}"
+            hx-target="#results"
+            hx-swap="innerHTML">
+        Show same artist
+    </button>
+    {% else %}
+    <button class="toggle-artist"
+            hx-get="{{ base }}/partials/similar/{{ query.id }}?exclude_artist=true"
+            hx-target="#results"
+            hx-swap="innerHTML">
+        Hide same artist
+    </button>
+    {% endif %}
+</div>
+
+<!-- Result cards -->
+{% for item in results %}
+{% set tier = item.tier %}
+{% set cons = item.consensus %}
+<div class="result-card">
+    <div class="result-top">
+        <div class="result-info">
+            <div class="title">{{ item.track.title }}</div>
+            <div class="artist">{{ item.track.artist }} — {{ item.track.album }}</div>
+        </div>
+        <div class="result-badges">
+            {% if tier == "strong" %}
+            <span class="tier-badge tier-strong">Strong match</span>
+            {% elif tier == "good" %}
+            <span class="tier-badge tier-good">Good match</span>
+            {% else %}
+            <span class="tier-badge tier-weak">Similar</span>
+            {% endif %}
+            {% if cons >= 3 %}
+            <span class="consensus-badge triple" title="All 3 models agree">&#9733;</span>
+            {% elif cons >= 2 %}
+            <span class="consensus-badge dual" title="2 models agree">&#9679;</span>
+            {% endif %}
+        </div>
+    </div>
+    <audio controls preload="none" src="{{ base }}/api/stream/{{ item.track.id }}"></audio>
+    <a class="find-similar-btn"
+       href="#"
+       hx-get="{{ base }}/partials/similar/{{ item.track.id }}"
+       hx-target="#results"
+       hx-swap="innerHTML"
+       hx-on::before-request="document.querySelector('.search-input').value='{{ item.track.artist }} — {{ item.track.title }}'; window.scrollTo(0,0);">
+        Find similar &rarr;
+    </a>
+</div>
+{% endfor %}
+
+{% if not results %}
+<div class="empty">
+    <p>No similar tracks found.</p>
+</div>
+{% endif %}

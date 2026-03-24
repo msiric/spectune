@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonic</title>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0f1117;
+            --bg-card: #1a1d27;
+            --bg-hover: #232736;
+            --border: #2a2e3d;
+            --text: #e1e4ed;
+            --text-dim: #8b8fa3;
+            --accent: #6c8cff;
+            --accent-dim: #4a5a8a;
+            --green: #4ade80;
+            --yellow: #facc15;
+            --red: #f87171;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        header .badge {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            background: var(--bg-card);
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        /* Search */
+        .search-wrap {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .search-input:focus { border-color: var(--accent); }
+        .search-input::placeholder { color: var(--text-dim); }
+
+        .autocomplete {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .autocomplete:empty { display: none; }
+
+        .ac-item {
+            padding: 0.6rem 1rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .ac-item:hover { background: var(--bg-hover); }
+        .ac-item .ac-title { font-weight: 500; }
+        .ac-item .ac-artist { font-size: 0.85rem; color: var(--text-dim); }
+
+        /* Query track */
+        .query-card {
+            background: var(--bg-card);
+            border: 1px solid var(--accent-dim);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .query-card .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            margin-bottom: 0.3rem;
+        }
+
+        .query-card .title { font-size: 1.1rem; font-weight: 600; }
+        .query-card .artist { color: var(--text-dim); font-size: 0.9rem; }
+
+        .query-card audio {
+            width: 100%;
+            margin-top: 0.75rem;
+            height: 36px;
+        }
+
+        /* Results */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .results-header h2 {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-dim);
+        }
+
+        .toggle-artist {
+            font-size: 0.8rem;
+            color: var(--accent);
+            background: none;
+            border: 1px solid var(--accent-dim);
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .toggle-artist:hover { background: var(--accent-dim); color: var(--text); }
+
+        .result-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .result-card:hover {
+            border-color: var(--accent-dim);
+            background: var(--bg-hover);
+        }
+
+        .result-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .result-info { flex: 1; min-width: 0; }
+        .result-info .title { font-weight: 500; }
+        .result-info .artist { font-size: 0.85rem; color: var(--text-dim); }
+
+        .tier-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .tier-strong { background: #16533a; color: var(--green); }
+        .tier-good { background: #4a3a0a; color: var(--yellow); }
+        .tier-weak { background: var(--bg-hover); color: var(--text-dim); font-weight: 400; }
+
+        .result-badges {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            flex-shrink: 0;
+        }
+
+        .consensus-badge {
+            font-size: 0.9rem;
+            line-height: 1;
+        }
+
+        .consensus-badge.triple {
+            color: #fbbf24;
+        }
+
+        .consensus-badge.dual {
+            color: var(--accent);
+            font-size: 0.6rem;
+        }
+
+        .result-card audio {
+            width: 100%;
+            height: 32px;
+            margin-top: 0.5rem;
+        }
+
+        .find-similar-btn {
+            display: inline-block;
+            font-size: 0.75rem;
+            color: var(--accent);
+            margin-top: 0.4rem;
+            text-decoration: none;
+        }
+
+        .find-similar-btn:hover { text-decoration: underline; }
+
+        /* Empty state */
+        .empty {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-dim);
+        }
+
+        .empty h2 { font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text); }
+
+        /* Top progress bar */
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: var(--accent);
+            width: 0;
+            z-index: 100;
+            transition: none;
+        }
+
+        #progress-bar.active {
+            animation: progress 1.5s ease-in-out infinite;
+        }
+
+        @keyframes progress {
+            0%   { width: 0; left: 0; }
+            50%  { width: 60%; left: 20%; }
+            100% { width: 0; left: 100%; }
+        }
+
+        /* Dim results while loading */
+        #results.loading {
+            opacity: 0.4;
+            pointer-events: none;
+            transition: opacity 0.15s;
+        }
+    </style>
+</head>
+<body>
+    <div id="progress-bar"></div>
+    <div class="container">
+        <header>
+            <h1>Sonic</h1>
+            <span class="badge">Audio Similarity</span>
+        </header>
+        {% block content %}{% endblock %}
+    </div>
+    <script src="{{ base }}/static/app.js"></script>
+</body>
+</html>

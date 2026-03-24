@@ -1,0 +1,12 @@
+services:
+  sonic:
+    build: .
+    volumes:
+      - /mnt/media/music/MUSIC:/music:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - SONIC_MUSIC_ROOT=/music
+      - SONIC_DEFAULT_RESULT_LIMIT=10
+      - SONIC_STREAM_FORMAT=opus
+    restart: unless-stopped

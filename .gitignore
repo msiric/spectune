@@ -1,0 +1,55 @@
+# Dependencies
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Data (users generate their own embeddings and manifest)
+data/
+
+# Experiment data (research artifacts, not part of the product)
+experiments/
+
+# Audio files
+*.wav
+*.flac
+*.mp3
+*.ogg
+
+# Infrastructure (private deployment details)
+check_prosko.sh
+deploy/
+
+# Claude / AI assistant
+.claude/
+
+# Playwright
+.playwright-mcp/
+
+# Research & planning documents (private infrastructure details)
+HANDOFF.md
+ADVISORY_PROMPT_*.md
+ADVERSARIAL_REVIEW*.md
+PROPOSED_PLAN.md
+EXPERIMENT_RESULTS.md
+GLOBAL_INDEX_SYNTHESIS.md
+IMPLEMENTATION_PLAN*.md
+REVISED_PLAN.md
+ARCHITECTURE.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Docker build artifacts (user builds locally)
